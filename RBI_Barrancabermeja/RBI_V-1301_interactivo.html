@@ -1,0 +1,108 @@
+<title>RBI V-1301 Barrancabermeja</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Concepto: hoja de ingeniería. Entradas a la izquierda, resultados a la derecha; amarillo = supuesto. */
+:root{--bg:#f6f7f9;--panel:#fff;--fg:#1b2430;--mut:#5d6877;--line:#d9dee5;--ink:#1f3a5f;--asm:#fff1c2;--asmb:#d9b84a;
+--lo:#c6efce;--me:#ffeb9c;--ma:#f8cbad;--hi:#ff7c80;--pos:#1a7f4b;--neg:#b3261e;--mark:#1b2430}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12171e;--panel:#1a212b;--fg:#e6eaf0;--mut:#9aa6b5;--line:#2c3642;--ink:#8fb4e8;--asm:#3b3416;--asmb:#8a7426;
+--lo:#2f5d3d;--me:#6b5c1f;--ma:#7a4a30;--hi:#8f3238;--pos:#5fd09a;--neg:#ff8a80;--mark:#fff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12171e;--panel:#1a212b;--fg:#e6eaf0;--mut:#9aa6b5;--line:#2c3642;--ink:#8fb4e8;--asm:#3b3416;--asmb:#8a7426;
+--lo:#2f5d3d;--me:#6b5c1f;--ma:#7a4a30;--hi:#8f3238;--pos:#5fd09a;--neg:#ff8a80;--mark:#fff;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:14px/1.45 "IBM Plex Sans",system-ui,sans-serif;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px;color:var(--ink);text-wrap:balance}
+h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:0 0 10px;font-weight:600}
+.sub{color:var(--mut);margin:0 0 16px;max-width:75ch}
+.grid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:16px;min-width:0}
+.f{display:grid;grid-template-columns:1fr 104px;gap:8px;align-items:center;margin-bottom:6px}
+.f label{font-size:13px}.f small{display:block;color:var(--mut);font-size:11px}
+input{font:13px "IBM Plex Mono",monospace;width:100%;padding:5px 6px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--fg);text-align:right}
+input.a{background:var(--asm);border-color:var(--asmb)} input.d{color:var(--ink);background:transparent}
+input:focus-visible{outline:2px solid var(--ink)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:600}
+td.m{font-family:"IBM Plex Mono",monospace}
+.tot td{font-weight:600}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-weight:600;font-size:12px;color:var(--fg)}
+.Bajo{background:var(--lo)}.Medio{background:var(--me)}.Medio-Alto{background:var(--ma)}.Alto{background:var(--hi)}
+.ram{display:grid;grid-template-columns:auto repeat(5,minmax(44px,1fr));gap:3px;max-width:430px}
+.ram div{padding:8px 2px;text-align:center;font-size:11px;position:relative;min-height:38px;display:flex;align-items:center;justify-content:center;gap:2px;flex-wrap:wrap}
+.ram .h{color:var(--mut);background:none;font-weight:600}
+.mk{background:var(--mark);color:var(--bg);border-radius:50%;width:18px;height:18px;font-size:10px;line-height:18px;font-weight:600;display:inline-block}
+.warn{border-left:3px solid var(--asmb);padding:6px 10px;background:var(--asm);margin:0 0 8px;font-size:13px}
+.bars{display:grid;gap:6px}.br{display:grid;grid-template-columns:110px 1fr 90px;gap:8px;align-items:center;font-size:12px}
+.br .t{height:14px;background:var(--line);position:relative;border-radius:2px}
+.br .b{position:absolute;top:0;height:100%;border-radius:2px}
+.legend{font-size:12px;color:var(--mut)}
+</style>
+<div class="wrap">
+<h1>RBI V-1301 Barrancabermeja</h1>
+<p class="sub">Recipiente a presión SA-516 Gr. 70. PoF = GFF × FMS × DF. El FFS no reduce la PoF: solo el DF de cada escenario la cambia. Los campos amarillos son supuestos editables; los resultados son ilustrativos hasta validarlos.</p>
+<div class="grid">
+<div>
+ <div class="card"><h2>Datos de la plantilla</h2><div id="tpl"></div></div>
+ <div class="card"><h2>Supuestos generales</h2><div id="gen"></div></div>
+ <div class="card"><h2>Supuestos por escenario</h2><div class="tw"><table id="sc"></table></div></div>
+</div>
+<div>
+ <div class="card"><h2>1. Vida remanente (API 579-1)</h2><div class="tw"><table id="life"></table></div>
+ <p class="legend" style="margin:8px 0 0">CR = (t_ant − t_act)/Δt, §5.4. RUL = (t_act − t_req)/CR. Párrafos citados según el solicitante; verificar con la edición licenciada.</p></div>
+ <div class="card"><h2>2. RAM antes y después</h2>
+  <div style="display:flex;gap:20px;flex-wrap:wrap"><div><div class="ram" id="ram"></div><p class="legend">Filas: PoF 5→1. Columnas: CoF 1→5. A, B1, B2, B3 marcan cada escenario. Disposición de matriz ilustrativa, editar con la copia licenciada de API 581.</p></div>
+  <div class="tw" style="flex:1;min-width:300px"><table id="ramt"></table></div></div></div>
+ <div class="card"><h2>3. Riesgo y beneficios (VP, USD)</h2><div class="tw"><table id="econ"></table></div>
+  <div class="warn" id="note"></div><div class="bars" id="bars"></div></div>
+</div></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const S={tag:'V-1301',tnom:25.4,treq:18.2,tant:22.1,tact:21,dt:5,gff:3.06e-5,fms:1,df:2.1,cof:1500000,
+ r:.10,N:10,day:150000,days:20,inc:1,crep:500000,catP:2,catC:4,
+ DF:[2.1,1.5,1,1],add:[0,0,3,null],fcr:[1,1,1,1],fcof:[1,1,1,1],cost:[0,15000,120000,null],dP:[0,1,1,1],dC:[0,0,0,0]};
+const M=[["Medio","Medio-Alto","Alto","Alto","Alto"],["Medio","Medio-Alto","Medio-Alto","Alto","Alto"],["Bajo","Medio","Medio-Alto","Medio-Alto","Alto"],["Bajo","Bajo","Medio","Medio-Alto","Medio-Alto"],["Bajo","Bajo","Bajo","Medio","Medio"]];
+const NM=['A Sin intervención','B1 Inspección','B2 Reparación','B3 Reemplazo'],K=['A','B1','B2','B3'];
+const fmt=(x,d=0)=>isFinite(x)?x.toLocaleString('es-CO',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+const sci=x=>x.toExponential(2).replace('e','E');
+function field(box,label,key,cls,note){const d=document.createElement('div');d.className='f';
+ d.innerHTML=`<label>${label}${note?`<small>${note}</small>`:''}</label><input class="${cls}" id="i_${key}" value="${S[key]}" ${cls==='d'?'readonly':''} inputmode="decimal">`;
+ box.appendChild(d);if(cls!=='d')d.querySelector('input').oninput=e=>{const v=parseFloat(e.target.value.replace(',','.'));if(isFinite(v)){S[key]=v;calc()}}}
+const tpl=[['t_nom (mm)','tnom'],['t_req (mm)','treq'],['t_ant (mm)','tant'],['t_act (mm)','tact'],['Δt (años)','dt'],['GFF (1/año)','gff'],['FMS','fms'],['DF escenario A','df'],['CoF (USD)','cof']];
+tpl.forEach(([l,k])=>field($('tpl'),l,k,'d'));
+[['Tasa de descuento r','r','0.10 = 10 %/año'],['Horizonte N (años)','N','menor que el RUL de A'],['Costo diario de producción (USD)','day',''],['Días de parada no programada','days',''],
+ ['Fracción de parada incluida en CoF','inc','1 = ya incluida, no se suma (evita doble conteo)'],['Costo de reemplazo (USD)','crep',''],['Categoría PoF de A (1-5)','catP','asignar con tablas API 581'],['Categoría CoF de A (1=A … 5=E)','catC','']].forEach(([l,k,n])=>field($('gen'),l,k,'a',n));
+function scTable(){const rows=[['DF','DF'],['Espesor añadido (mm)','add'],['Factor CR','fcr'],['Factor CoF','fcof'],['Costo (USD)','cost'],['Niveles menos PoF','dP'],['Niveles menos CoF','dC']];
+ let h='<tr><th></th>'+K.map(k=>`<th>${k}</th>`).join('')+'</tr>';
+ rows.forEach(([l,k])=>{h+=`<tr><td>${l}</td>`+K.map((_,i)=>{const lock=(i===0&&(k==='DF'||k==='add'||k==='cost'))||(i===3&&(k==='add'||k==='cost'));
+  return `<td><input style="width:74px" class="${lock?'d':'a'}" ${lock?'readonly':''} data-k="${k}" data-i="${i}" value="${lock?(i===3?'auto':S[k][i]):S[k][i]}"></td>`}).join('')+'</tr>'});
+ $('sc').innerHTML=h;$('sc').querySelectorAll('input.a').forEach(e=>e.oninput=()=>{const v=parseFloat(e.value.replace(',','.'));if(isFinite(v)){S[e.dataset.k][+e.dataset.i]=v;calc()}})}
+scTable();
+function calc(){
+ const cr=(S.tant-S.tact)/S.dt, rulA=(S.tact-S.treq)/cr, fa=(1-Math.pow(1+S.r,-S.N))/S.r;
+ const o=K.map((_,i)=>{const add=i===3?S.tnom-S.tact:S.add[i], cost=i===3?S.crep:S.cost[i], t=S.tact+add, c=cr*S.fcr[i], rul=(t-S.treq)/c;
+  const pof=S.gff*S.fms*S.DF[i], cof=S.cof*S.fcof[i], emv=pof*cof; return {add,cost,t,c,rul,pof,cof,emv,cp:S.catP-S.dP[i],cc:S.catC-S.dC[i]}});
+ o.forEach((x,i)=>{x.lvl=(M[5-x.cp]||[])[x.cc-1]||'—';x.d=o[0].emv-x.emv;x.vpF=x.d*fa;
+  x.park=(o[0].pof-x.pof)*S.days*S.day*(1-S.inc);x.vpP=x.park*fa;x.def=S.crep/Math.pow(1+S.r,rulA)-S.crep/Math.pow(1+S.r,x.rul);
+  x.tot=x.vpF+x.vpP+x.def;x.net=x.tot-x.cost;x.sir=x.tot/x.cost;x.roi=x.net/x.cost});
+ $('life').innerHTML=`<tr><th></th><th>CR (mmpy)</th><th>RUL (años)</th><th>Margen (mm)</th></tr><tr><td>Escenario A (medido)</td><td class="m">${fmt(cr,3)}</td><td class="m">${fmt(rulA,1)}</td><td class="m">${fmt(S.tact-S.treq,2)}</td></tr>`+
+  [['CR amina general (PDF)',.08],['CR amina localizada (PDF)',.23],['CR agua ácida (PDF)',.05]].map(([l,c])=>`<tr><td>Contraste: ${l}</td><td class="m">${fmt(c,3)}</td><td class="m">${fmt((S.tact-S.treq)/c,1)}</td><td></td></tr>`).join('');
+ let g='';for(let p=5;p>=1;p--){g+=`<div class="h">PoF ${p}</div>`;for(let c=1;c<=5;c++){const l=M[5-p][c-1];g+=`<div class="${l}" title="${l}">`+o.map((x,i)=>x.cp===p&&x.cc===c?`<span class="mk">${K[i]==='A'?'A':K[i].slice(1)}</span>`:'').join('')+'</div>'}}
+ g+='<div class="h"></div>'+[1,2,3,4,5].map(c=>`<div class="h">CoF ${c}</div>`).join('');$('ram').innerHTML=g;
+ $('ramt').innerHTML='<tr><th>Escenario</th><th>Daño</th><th>DF</th><th>PoF</th><th>Cat</th><th>Riesgo</th></tr>'+o.map((x,i)=>`<tr><td>${NM[i]}</td><td>Adelgazamiento</td><td class="m">${fmt(S.DF[i],2)}</td><td class="m">${sci(x.pof)}</td><td class="m">${x.cp}/${x.cc}</td><td><span class="pill ${x.lvl}">${x.lvl}</span></td></tr>`).join('');
+ const R=(l,f,cl='',b=false)=>`<tr class="${b?'tot':''}"><td>${l}</td>`+o.map((x,i)=>i?`<td class="m ${cl&&x[cl]<0?'neg':cl&&x[cl]>0?'pos':''}">${f(x)}</td>`:'<td></td>').join('')+'</tr>';
+ $('econ').innerHTML=`<tr><th></th><th>A</th><th>B1 Inspección</th><th>B2 Reparación</th><th>B3 Reemplazo</th></tr>`+
+  `<tr><td>EMV de falla (USD/año)</td>`+o.map(x=>`<td class="m">${fmt(x.emv,2)}</td>`).join('')+'</tr>'+
+  `<tr><td>RUL (años)</td>`+o.map(x=>`<td class="m">${fmt(x.rul,1)}</td>`).join('')+'</tr>'+
+  R('ΔEMV (USD/año)',x=>fmt(x.d,2))+R('1) Costo de falla evitado',x=>fmt(x.vpF,0))+R('2) Parada evitada (neta de CoF)',x=>fmt(x.vpP,0))+R('3) Diferimiento del reemplazo',x=>fmt(x.def,0))+
+  R('Beneficio total',x=>fmt(x.tot,0),'',true)+R('Costo de la intervención',x=>fmt(x.cost,0))+R('Beneficio neto = VAN = VPN',x=>fmt(x.net,0),'net',true)+R('SIR',x=>fmt(x.sir,2))+R('ROI',x=>fmt(x.roi*100,1)+' %','roi');
+ const mx=Math.max(...o.slice(1).map(x=>Math.abs(x.net)),1);
+ $('bars').innerHTML=o.slice(1).map((x,i)=>{const w=Math.abs(x.net)/mx*50;return `<div class="br"><span>${NM[i+1]}</span><div class="t"><div class="b" style="background:${x.net<0?'var(--neg)':'var(--pos)'};${x.net<0?`right:50%;`:`left:50%;`}width:${w}%"></div></div><span class="${x.net<0?'neg':'pos'}" style="text-align:right;font-family:'IBM Plex Mono',monospace">${fmt(x.net,0)}</span></div>`}).join('');
+ $('note').textContent=`Con estos datos el riesgo anual de A es ${fmt(o[0].emv,2)} USD/año: reducir la PoF aporta poco. El valor viene del diferimiento del reemplazo. Chequeo RUL_A − N = ${fmt(rulA-S.N,1)} años (debe ser positivo).`}
+calc();
+</script>
