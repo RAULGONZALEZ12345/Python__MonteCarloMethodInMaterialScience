@@ -1,0 +1,183 @@
+<title>Estimador de Hidrógeno HydroSteel</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Concepto: hoja de campo de un inspector. Datos y unidades al frente, una columna de lectura, estados (estacionario, alerta) como etiquetas, teal de instrumento con ámbar solo para alertas. */
+:root{--bg:#edf2f1;--surface:#ffffff;--ink:#13232a;--mute:#53666c;--line:#cbd7d5;--accent:#0f6b73;--accent-ink:#ffffff;--warn:#b45309;--bad:#b42318;--ok:#2f7d4f;--soft:#e1ebe9;--fd:"Archivo","Arial Narrow",system-ui,sans-serif;--fm:"JetBrains Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a1e;--surface:#152429;--ink:#e3eeed;--mute:#8fa5aa;--line:#28393e;--accent:#5fc3cc;--accent-ink:#0e1a1e;--warn:#f0a35a;--bad:#ff8174;--ok:#62c48a;--soft:#1c2f35;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1a1e;--surface:#152429;--ink:#e3eeed;--mute:#8fa5aa;--line:#28393e;--accent:#5fc3cc;--accent-ink:#0e1a1e;--warn:#f0a35a;--bad:#ff8174;--ok:#62c48a;--soft:#1c2f35;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--fd);padding-block:20px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1{font:700 clamp(28px,5.5vw,42px)/1.05 var(--fd);letter-spacing:-.01em;margin:0;text-wrap:balance}
+h2{font:600 13px/1.2 var(--fd);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin:0 0 12px}
+.sub{color:var(--mute);margin:8px 0 0;max-width:68ch}
+section{background:var(--surface);border:1px solid var(--line);padding:16px;min-width:0}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0;max-width:80ch}
+.banner{border-left:4px solid var(--bad);background:var(--surface);padding:10px 14px;font-size:13.5px}
+.tag{display:inline-block;font:500 11px var(--fm);border:1px solid var(--line);padding:1px 6px;color:var(--mute);white-space:nowrap}
+.tag.s{color:var(--warn);border-color:var(--warn)}.tag.p{color:var(--accent);border-color:var(--accent)}.tag.d{color:var(--ok);border-color:var(--ok)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);min-width:0}
+input,select,textarea,button{font:14px var(--fm);color:var(--ink)}
+input,select,textarea{padding:7px 8px;border:1px solid var(--line);background:var(--bg);min-width:0;width:100%}
+textarea{min-height:130px;resize:vertical}
+button{font-family:var(--fd);font-weight:600;padding:8px 14px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
+button.alt{background:transparent;color:var(--accent)}
+:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.kpi{background:var(--surface);padding:10px 12px;min-width:0}.kpi small{display:block;color:var(--mute);font-size:12px}.kpi span{font:500 19px var(--fm);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.kpi.warn span{color:var(--warn)}.kpi.bad span{color:var(--bad)}.kpi.ok span{color:var(--ok)}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th{font:600 11.5px var(--fd);text-transform:uppercase;letter-spacing:.06em;color:var(--mute);text-align:left;border-bottom:2px solid var(--ink);padding:6px 8px;white-space:nowrap}
+td{padding:6px 8px;border-bottom:1px solid var(--line);font-family:var(--fm);vertical-align:top}td.t{font-family:var(--fd);white-space:normal}
+svg{width:100%;height:auto;display:block}svg text{fill:var(--mute);font:11px var(--fm)}
+.chk{display:flex;flex-direction:row;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line);color:var(--ink);font-size:14px}
+.chk input{width:auto;margin-top:4px;accent-color:var(--accent)}.chk span{flex:1;min-width:0}
+.grp{font:600 13px var(--fd);margin:14px 0 2px;color:var(--ink)}
+.bar{height:8px;background:var(--soft);margin-top:8px}.bar i{display:block;height:100%;background:var(--accent);width:0}
+details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;font-weight:600}
+code{font-family:var(--fm);font-size:12.5px;background:var(--soft);padding:1px 4px}
+</style>
+<div class="wrap">
+<header>
+<h1>Estimador de hidrógeno con HydroSteel 6500</h1>
+<p class="sub">Convierte el flujo de hidrógeno medido en la superficie externa del acero, lo analiza en el tiempo y lo traduce a concentración, dosis acumulada e índice de severidad. Incluye la lista de preparación del equipo para medir.</p>
+</header>
+<div class="banner"><b>No hay datos reales cargados.</b> No recibí archivos del HydroSteel 6500; la serie que ve al abrir es <b>sintética, solo para mostrar cómo funciona</b>. Los umbrales de alerta son <b>ilustrativos, sin criterio normativo</b>: sustitúyalos por los del programa de integridad. El manual del fabricante no se pudo leer en esta sesión; los pasos de preparación son prácticas generales que hay que contrastar con él.</div>
+
+<section><h2>1 · Datos del instrumento</h2>
+<div class="grid">
+<label>Unidad de la columna de flujo<select id="unit"><option value="pL">pL/(cm²·s)</option><option value="uA">µA/cm² (corriente equivalente)</option><option value="mol">mol H₂/(cm²·s)</option><option value="mLd">mL/(cm²·día)</option></select></label>
+<label>Columna de tiempo<select id="tunit"><option value="h">horas desde el inicio</option><option value="d">días desde el inicio</option><option value="iso">fecha y hora (ISO)</option></select></label>
+<label>Volumen molar de referencia [cm³/mol] <span class="tag s">SUPUESTO</span><input id="vm" type="number" value="24465" step="1"></label>
+</div>
+<label style="margin-top:12px">Pegue dos columnas (tiempo, flujo), separadas por coma, punto y coma, tabulador o espacio
+<textarea id="data" spellcheck="false"></textarea></label>
+<div class="row"><button id="load">Analizar datos</button><button class="alt" id="demo">Cargar serie sintética</button>
+<label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink)">Archivo CSV<input id="file" type="file" accept=".csv,.txt,.tsv" style="width:auto"></label><span id="msg" class="note" style="margin:0"></span></div>
+<p class="note">El HydroSteel 6500 reporta flujo de hidrógeno, típicamente en pL/cm²/s, y lo obtiene arrastrando aire ambiente bajo la placa de la sonda hacia el sensor (Ion Science, página del producto, vista en búsqueda; manual no leído). No mide velocidad de corrosión, pérdida de metal ni concentración interna de hidrógeno. Las condiciones de referencia del volumen (temperatura y presión) deben confirmarse en el manual.</p></section>
+
+<section><h2>2 · Pieza y criterios</h2>
+<div class="grid">
+<label>Espesor medido L [mm] <span class="tag d">DATO</span><input id="L" type="number" value="25" step="0.1" min="0.1"></label>
+<label>Difusividad aparente D [cm²/s] <span class="tag s">SUPUESTO</span><input id="D" type="number" value="1e-6" step="any"></label>
+<label>Área de la sonda [cm²] <span class="tag s">SUPUESTO</span><input id="A" type="number" value="20" step="0.5"></label>
+<label>Alerta (en la unidad elegida) <span class="tag s">ILUSTRATIVO</span><input id="a1" type="number" value="40" step="any"></label>
+<label>Alto (en la unidad elegida) <span class="tag s">ILUSTRATIVO</span><input id="a2" type="number" value="80" step="any"></label>
+<label>H crítico en la superficie de entrada [wppm] <span class="tag p">PENDIENTE</span><input id="ccrit" type="number" value="" placeholder="sin valor" step="any"></label>
+</div>
+<p class="note">D aparente depende de microestructura, trampas y temperatura; mídala (permeación) o tómela de un dato de su acero. Sin D y L el estimado de concentración no tiene sentido. El H crítico depende del acero y del medio; no hay un valor único.</p></section>
+
+<section><h2>3 · Resultado</h2>
+<div class="kpis" id="kpis"></div>
+<div id="state" class="row"></div>
+<div style="margin-top:14px" id="ch1"></div><div style="margin-top:6px" id="ch2"></div>
+<div class="tw" style="margin-top:12px"><table id="conv"></table></div>
+<div class="row"><button class="alt" id="copy">Copiar resumen</button><span id="cmsg" class="note" style="margin:0"></span></div>
+</section>
+
+<section><h2>4 · Cómo se calcula</h2>
+<div class="tw"><table>
+<tr><th>Paso</th><th>Ecuación</th><th>Fuente</th><th>Estado</th></tr>
+<tr><td class="t">Moles de H₂ por área y tiempo</td><td>n = J / V<sub>m</sub> (J en cm³/cm²/s)</td><td class="t">Definición; V<sub>m</sub> es entrada</td><td class="t"><span class="tag s">SUPUESTO</span></td></tr>
+<tr><td class="t">Flujo de átomos de H</td><td>J<sub>H</sub> = 2·N<sub>A</sub>·n</td><td class="t">Estequiometría H₂ → 2 H</td><td class="t"><span class="tag d">CALCULADO</span></td></tr>
+<tr><td class="t">Corriente equivalente</td><td>i = 2·F·n</td><td class="t">Ley de Faraday</td><td class="t"><span class="tag d">CALCULADO</span></td></tr>
+<tr><td class="t">Concentración en la entrada (régimen estacionario)</td><td>C₀ = J<sub>H</sub>·L / D</td><td class="t">1.ª ley de Fick en una placa (Crank, <i>The Mathematics of Diffusion</i>, 1975)</td><td class="t"><span class="tag p">PROPUESTO</span></td></tr>
+<tr><td class="t">Coeficiente D desde un transitorio</td><td>D = L² / (6·t<sub>lag</sub>), con J(t<sub>lag</sub>) = 0,63·J<sub>∞</sub></td><td class="t">Tiempo de retardo (Daynes/Crank); la práctica de laboratorio es ASTM G148 (edición no verificada)</td><td class="t"><span class="tag p">PROPUESTO</span></td></tr>
+<tr><td class="t">Dosis acumulada</td><td>Q = ∫ J dt (trapecios)</td><td class="t">Integración numérica</td><td class="t"><span class="tag d">CALCULADO</span></td></tr>
+<tr><td class="t">Índice de severidad</td><td>IS = J<sub>24h</sub> / Alto; si hay H crítico, IS<sub>C</sub> = C₀ / C<sub>crit</sub></td><td class="t">Propio; umbrales del usuario</td><td class="t"><span class="tag s">ILUSTRATIVO</span></td></tr>
+</table></div>
+<p class="note">Cómo entra al RBI: el flujo sustenta el juicio de susceptibilidad de mecanismos de hidrógeno (ampollamiento, HIC, SOHIC, SSC en servicio con H₂S húmedo, descritos en API 571; edición no verificada) y la prioridad de inspección. No es una entrada de las ecuaciones de factor de daño de API 581 (el módulo HIC/SOHIC-H₂S usa severidad del ambiente, azufre del acero y tratamiento térmico, entre otros); por eso aquí se trata como evidencia para el criterio del analista [PROPUESTO], no como un factor de daño calculado.</p></section>
+
+<section><h2>5 · Preparación del equipo para medir</h2>
+<p class="note" style="margin-top:0">Lista de práctica general <span class="tag s">GENERAL</span>. Verifique cada punto contra el manual del HydroSteel 6500 y el procedimiento de su sitio; el manual no pude leerlo. Sus marcas se guardan solo en este navegador.</p>
+<div id="chk"></div>
+<div class="bar"><i id="bar"></i></div><p class="note" id="prog"></p>
+<details><summary>Por qué importan la ventilación y el fondo</summary><p class="note">La sonda toma aire ambiente bajo la placa. En una planta con hidrógeno de proceso, una fuga cercana o una atmósfera rica en H₂ puede sumarse a la lectura. Por eso conviene una lectura de fondo y registrar el entorno [PROPUESTO]; el procedimiento exacto de cero o calibración debe tomarse del manual.</p></details>
+</section>
+</div>
+<script>
+const NA=6.02214076e23,F=96485.33212,RHO=7.85,MH=1.008;
+const $=id=>document.getElementById(id);
+const nf=(x,d=3)=>{if(!isFinite(x))return '–';const a=Math.abs(x);if(a!==0&&(a<1e-2||a>=1e5))return x.toExponential(d-1);return Number(x.toPrecision(d)).toString()};
+// ---- datos de ejemplo (sintéticos, semilla fija)
+function demo(){let s=7;const r=()=>{s=(s*16807)%2147483647;return s/2147483647};const out=[];
+ for(let k=0;k<=84;k++){const t=k*2;const base=22+0.18*t+4*Math.sin(t/24*2*Math.PI);const spike=(t>=96&&t<=112)?28*Math.exp(-Math.pow((t-104)/6,2)):0;out.push(t.toFixed(0)+', '+Math.max(1,base+spike+(r()-.5)*5).toFixed(2))}
+ return '# tiempo [h], flujo [pL/cm2/s]  (SERIE SINTETICA DE EJEMPLO)\n'+out.join('\n')}
+function parse(txt,tunit){const rows=[];let t0=null;
+ for(const ln of txt.split(/\r?\n/)){const l=ln.trim();if(!l||l[0]=='#')continue;const p=l.split(/[;,\t]+|\s{1,}(?=[-\d.])/).map(x=>x.trim()).filter(Boolean);if(p.length<2)continue;
+  let t,f=parseFloat(p[p.length-1].replace(',','.'));
+  if(tunit=='iso'){const ms=Date.parse(p.slice(0,p.length-1).join(' '));if(isNaN(ms))continue;if(t0===null)t0=ms;t=(ms-t0)/3.6e6}
+  else{t=parseFloat(p[0].replace(',','.'));if(isNaN(t))continue;if(tunit=='d')t*=24}
+  if(isNaN(f))continue;rows.push([t,f])}
+ rows.sort((a,b)=>a[0]-b[0]);return rows}
+// ---- conversión a pL/cm2/s (base)
+function toPL(v,unit,vm){switch(unit){case'pL':return v;case'uA':return v*1e-6/(2*F)*vm*1e9;case'mol':return v*vm*1e9;case'mLd':return v/86400*1e9}}
+function fromPL(v,unit,vm){switch(unit){case'pL':return v;case'uA':return v/1e9/vm*2*F*1e6;case'mol':return v/1e9/vm;case'mLd':return v*86400/1e9}}
+function flux(pl,vm,L_mm,D){const n=pl*1e-9/vm;const JH=2*NA*n;const i=2*F*n;let C0=null,wppm=null;
+ if(L_mm>0&&D>0){C0=JH*(L_mm/10)/D;wppm=C0/NA*MH/RHO*1e6}return{n,JH,i,C0,wppm}}
+function stats(rows){const v=rows.map(r=>r[1]),n=v.length,mean=v.reduce((a,b)=>a+b,0)/n,sd=Math.sqrt(v.reduce((a,b)=>a+(b-mean)**2,0)/Math.max(1,n-1));
+ const s=[...v].sort((a,b)=>a-b),med=s[Math.floor(n/2)];return{n,mean,sd,cv:mean?sd/mean:0,med,min:s[0],max:s[n-1]}}
+function slope(rows){const n=rows.length,mt=rows.reduce((a,r)=>a+r[0],0)/n,mf=rows.reduce((a,r)=>a+r[1],0)/n;let sxy=0,sxx=0;for(const r of rows){sxy+=(r[0]-mt)*(r[1]-mf);sxx+=(r[0]-mt)**2}return sxx?sxy/sxx:0}
+function window24(rows){const tl=rows[rows.length-1][0];const w=rows.filter(r=>r[0]>=tl-24);return w.length>=2?w:rows.slice(-Math.min(rows.length,5))}
+function integral(rows){let q=0;const c=[[rows[0][0],0]];for(let i=1;i<rows.length;i++){q+=0.5*(rows[i][1]+rows[i-1][1])*(rows[i][0]-rows[i-1][0])*3600;c.push([rows[i][0],q])}return{q,c}}
+function timeLag(rows){const k=Math.max(2,Math.floor(rows.length*0.2));const tail=rows.slice(-k);const jinf=tail.reduce((a,r)=>a+r[1],0)/k;const tgt=0.63*jinf;
+ for(let i=1;i<rows.length;i++){if(rows[i][1]>=tgt&&rows[i-1][1]<tgt){const f=(tgt-rows[i-1][1])/(rows[i][1]-rows[i-1][1]);return{tlag:(rows[i-1][0]+f*(rows[i][0]-rows[i-1][0])-rows[0][0])*3600,jinf}}}return null}
+// ---- gráficos
+function line(rows,o){const W=760,H=o.h||210,L=56,R=12,T=12,B=28;const xs=rows.map(r=>r[0]),ys=rows.map(r=>r[1]);
+ const x0=Math.min(...xs),x1=Math.max(...xs);let y0=0,y1=Math.max(...ys,...(o.lines||[]).map(l=>l.v))*1.08||1;
+ const sx=v=>L+(v-x0)/((x1-x0)||1)*(W-L-R),sy=v=>T+(y1-v)/(y1-y0)*(H-T-B);let g='';
+ for(let i=0;i<=4;i++){const v=y0+(y1-y0)*i/4;g+=`<line x1="${L}" x2="${W-R}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--line)"/><text x="${L-6}" y="${sy(v)+4}" text-anchor="end">${nf(v,3)}</text>`}
+ for(let i=0;i<=4;i++){const v=x0+(x1-x0)*i/4;g+=`<text x="${sx(v)}" y="${H-8}" text-anchor="middle">${nf(v/24,3)} d</text>`}
+ for(const l of o.lines||[])g+=`<line x1="${L}" x2="${W-R}" y1="${sy(l.v)}" y2="${sy(l.v)}" stroke="${l.c}" stroke-dasharray="5 4" stroke-width="1.5"/><text x="${W-R}" y="${sy(l.v)-4}" text-anchor="end" style="fill:${l.c}">${l.t}</text>`;
+ g+=`<polygon points="${sx(xs[0])},${sy(0)} ${rows.map(r=>sx(r[0])+','+sy(r[1])).join(' ')} ${sx(xs[xs.length-1])},${sy(0)}" fill="var(--accent)" opacity=".12"/>`;
+ g+=`<polyline fill="none" stroke="var(--accent)" stroke-width="2" points="${rows.map(r=>sx(r[0])+','+sy(r[1])).join(' ')}"/>`;
+ const lp=rows[rows.length-1];g+=`<circle cx="${sx(lp[0])}" cy="${sy(lp[1])}" r="4" fill="var(--accent)"/>`;
+ return `<div style="font:600 12px var(--fd);color:var(--mute);margin-bottom:2px">${o.title}</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.title}">${g}</svg>`}
+// ---- análisis
+let last='';
+function run(){const unit=$('unit').value,vm=+$('vm').value||24465;const rows=parse($('data').value,$('tunit').value);
+ if(rows.length<3){$('msg').textContent='Se necesitan al menos 3 filas válidas (tiempo, flujo).';return}
+ $('msg').textContent=rows.length+' puntos leídos.';
+ const pl=rows.map(r=>[r[0],toPL(r[1],unit,vm)]);const st=stats(rows);const w=window24(rows);const m24=w.reduce((a,r)=>a+r[1],0)/w.length;
+ const tail=rows.slice(-Math.max(3,Math.floor(rows.length*.2)));const tst=stats(tail);const stationary=tst.cv<0.10&&Math.abs(slope(tail)*24)/(tst.mean||1)<0.10;
+ const sl=slope(rows)*24,slp=st.mean?sl/st.mean*100:0;
+ const a1=+$('a1').value,a2=+$('a2').value,L=+$('L').value,D=+$('D').value,A=+$('A').value,cc=parseFloat($('ccrit').value);
+ const pl24=toPL(m24,unit,vm),fx=flux(pl24,vm,L,D),Lcm=L/10;
+ const integ=integral(pl.map(r=>[r[0],r[1]]));const nMol=integ.q*1e-9/vm;const hMolAtoms=2*nMol;
+ const is=a2>0?m24/a2:null;const isC=(fx.wppm!==null&&cc>0)?fx.wppm/cc:null;
+ let cls='Sin umbrales',ccls='';if(a1>0&&a2>0){if(m24>=a2){cls='ALTO';ccls='bad'}else if(m24>=a1){cls='ALERTA';ccls='warn'}else{cls='Bajo';ccls='ok'}}
+ const tl=timeLag(rows);let dest=null;if(tl&&tl.tlag>0&&Lcm>0)dest=Lcm*Lcm/(6*tl.tlag);
+ const U=$('unit').selectedOptions[0].textContent;
+ const K=[['Flujo medio últimas 24 h',nf(m24)+' '+U,ccls],['Máximo de la serie',nf(st.max)+' '+U,''],['Tendencia',nf(sl)+' '+U+'/día ('+nf(slp,2)+' %/día)',slp>10?'warn':''],
+  ['Concentración H en la entrada C₀',fx.wppm!==null?nf(fx.wppm)+' wppm':'defina L y D',''],['Dosis acumulada por cm²',nf(hMolAtoms)+' mol H/cm²',''],
+  ['Índice de severidad (flujo)',is!==null?nf(is,2):'–',is>=1?'bad':is>=.5?'warn':'ok'],['Índice con H crítico',isC!==null?nf(isC,2):'sin H crítico',isC>=1?'bad':'']];
+ $('kpis').innerHTML=K.map(k=>`<div class="kpi ${k[2]}"><small>${k[0]}</small><span>${k[1]}</span></div>`).join('');
+ $('state').innerHTML=`<span class="tag ${stationary?'d':'s'}">${stationary?'Estacionario (CV 20 % final < 10 %)':'No estacionario: no use C₀ como valor de régimen'}</span><span class="tag ${ccls==='bad'?'s':'p'}">Clase: ${cls}</span><span class="tag">CV total ${nf(st.cv*100,2)} %</span><span class="tag">Mediana ${nf(st.med)}</span><span class="tag">Duración ${nf((rows[rows.length-1][0]-rows[0][0])/24,3)} d</span>`+(dest?`<span class="tag p">D desde el transitorio: ${nf(dest)} cm²/s (t_lag ${nf(tl.tlag/3600,3)} h)</span>`:'');
+ $('ch1').innerHTML=line(rows,{title:'Flujo medido ['+U+']',lines:[a1>0?{v:a1,c:'var(--warn)',t:'Alerta (ilustrativo)'}:null,a2>0?{v:a2,c:'var(--bad)',t:'Alto (ilustrativo)'}:null].filter(Boolean)});
+ const cum=integ.c.map(c=>[c[0],c[1]]);$('ch2').innerHTML=line(cum,{title:'Dosis acumulada [pL/cm²]',h:170});
+ const base=[['pL/(cm²·s)',pl24],['µA/cm² equivalente',fromPL(pl24,'uA',vm)],['mol H₂/(cm²·s)',fromPL(pl24,'mol',vm)],['mL/(cm²·día)',fromPL(pl24,'mLd',vm)],['átomos H/(cm²·s)',fx.JH]];
+ $('conv').innerHTML='<tr><th>Flujo medio 24 h en otras unidades</th><th>Valor</th></tr>'+base.map(b=>`<tr><td class="t">${b[0]}</td><td>${nf(b[1])}</td></tr>`).join('')+`<tr><td class="t">Volumen H₂ en 1 año a este flujo, sonda de ${A} cm²</td><td>${nf(pl24*1e-9*A*3.156e7/1000)} L</td></tr>`;
+ last=`Hidrógeno HydroSteel 6500 (datos de ${rows.length} puntos)\nFlujo medio 24 h: ${nf(m24)} ${U}\nClase (umbrales ilustrativos): ${cls}\nC0: ${fx.wppm!==null?nf(fx.wppm)+' wppm':'n/d'} (L=${L} mm, D=${D} cm2/s supuestos)\nDosis acumulada: ${nf(hMolAtoms)} mol H/cm2\nEstado: ${stationary?'estacionario':'no estacionario'}`}
+// ---- lista de preparación
+const CH=[['Antes de salir a campo',['Verificar que el instrumento y la sonda están certificados para la clasificación del área donde se medirá (no verificado: consulte el manual).','Obtener permiso de trabajo y revisar el procedimiento de acceso en altura o espacios confinados cercanos. Medir la atmósfera si hay H₂S o hidrocarburos.','Elegir los puntos: zonas de mayor susceptibilidad (soldaduras y zona afectada por calor, parte baja, cambios de espesor), puntos con historial y un punto de referencia en zona sana.','Revisar datos de proceso: temperatura, presión, H₂S, pH y últimos paros o excursiones del servicio.']],
+ ['Superficie',['Medir la temperatura de la superficie y confirmar que está dentro del rango de la sonda (el rango no está verificado: consulte el manual).','Retirar el aislamiento solo en una ventana del tamaño de la sonda más margen; revisar la corrosión bajo aislamiento que aparezca.','Eliminar pintura, óxido y depósitos en el área de contacto hasta metal limpio, liso y plano, sin reducir el espesor (siga el método del manual).','Medir el espesor local por ultrasonido. Sirve para L en la ecuación de Fick y para descartar pérdida de metal.','Marcar y fotografiar el punto: TAG, posición horaria, distancia a la soldadura, orientación.']],
+ ['Instalación y fondo',['Instalar la sonda con el método del fabricante y comprobar el sello perimetral, porque la sonda toma aire ambiente bajo la placa.','Registrar una lectura de fondo o cero con el procedimiento del manual y anotar si hay fuentes de H₂ cerca.','Proteger la sonda del viento, la lluvia y las vibraciones sin tapar el flujo de aire que exige el instrumento.']],
+ ['Medición',['Esperar la estabilización indicada en el manual antes de dar válida una lectura (tiempo no verificado).','Registrar al menos varios ciclos o varios días en los puntos críticos para ver la tendencia, no un valor puntual.','Anotar eventos de proceso durante la medición: arranques, cambios de carga, inyección de químicos, paros.','Repetir una vez en otra posición cercana para estimar la repetibilidad.']],
+ ['Cierre y registro',['Retirar la sonda, restaurar el aislamiento y sellar la ventana para no crear un punto de CUI.','Guardar datos crudos, unidades, condiciones de referencia del volumen y versión de firmware.','Comparar con la línea base y con los umbrales del programa de integridad; escalar a inspección (UT, PAUT, TOFD según el mecanismo) si hay alerta.']]];
+function key(g,i){return 'hs6500-'+g+'-'+i}
+function renderChk(){let h='',tot=0,done=0;CH.forEach((g,gi)=>{h+=`<div class="grp">${g[0]}</div>`;g[1].forEach((t,i)=>{tot++;let v=false;try{v=localStorage.getItem(key(gi,i))==='1'}catch(e){}if(v)done++;h+=`<label class="chk"><input type="checkbox" data-k="${key(gi,i)}" ${v?'checked':''}><span>${t}</span></label>`})});
+ $('chk').innerHTML=h;$('bar').style.width=(100*done/tot)+'%';$('prog').textContent=done+' de '+tot+' puntos marcados.';
+ $('chk').querySelectorAll('input').forEach(c=>c.addEventListener('change',()=>{try{localStorage.setItem(c.dataset.k,c.checked?'1':'0')}catch(e){}renderChk()}))}
+// ---- eventos
+$('load').addEventListener('click',run);
+$('demo').addEventListener('click',()=>{$('unit').value='pL';$('tunit').value='h';$('data').value=demo();run()});
+for(const id of ['unit','tunit','vm','L','D','A','a1','a2','ccrit'])$(id).addEventListener('input',run);
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('data').value=String(r.result);run()};r.readAsText(f)});
+$('copy').addEventListener('click',()=>{const done=()=>{$('cmsg').textContent='Resumen copiado.'};const fb=()=>{$('data').value=$('data').value;const ta=document.createElement('textarea');ta.value=last;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){$('cmsg').textContent='No se pudo copiar; seleccione el texto manualmente.'}ta.remove()};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(last).then(done,fb);else fb()});
+$('data').value=demo();run();renderChk();
+</script>
